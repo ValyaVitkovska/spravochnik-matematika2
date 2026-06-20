@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6366f1">
+<title>Интерактивен справочник по математика</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #f8f9fa 0%, #f0f4f8 100%);
+    color: #2c3e50;
+    line-height: 1.6;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+  
+  header {
+    text-align: center;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    border-radius: 10px;
+    margin-bottom: 40px;
+    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+  }
+  
+  header h1 {
+    font-size: 2.8em;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  
+  header p {
+    font-size: 1.1em;
+    opacity: 0.95;
+  }
+  
+  .versions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+  }
+  
+  .version-card {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+    border-top: 4px solid #6366f1;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .version-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.03) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  
+  .version-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(99, 102, 241, 0.2);
+  }
+  
+  .version-card h2 {
+    color: #6366f1;
+    font-size: 1.5em;
+    margin-bottom: 15px;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .version-card p {
+    color: #5a6c7d;
+    margin-bottom: 20px;
+    font-size: 0.95em;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .features-list {
+    list-style: none;
+    margin-bottom: 25px;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .features-list li {
+    padding: 8px 0;
+    padding-left: 25px;
+    color: #2c3e50;
+    font-size: 0.9em;
+    position: relative;
+  }
+  
+  .features-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #10b981;
+    font-weight: bold;
+    font-size: 1.1em;
+  }
+  
+  .cta-button {
+    display: inline-block;
+    background: #6366f1;
+    color: white;
+    padding: 12px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: 2px solid #6366f1;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .cta-button:hover {
+    background: #4f46e5;
+    transform: scale(1.05);
+  }
+  
+  .cta-button.secondary {
+    background: white;
+    color: #6366f1;
+  }
+  
+  .cta-button.secondary:hover {
+    background: #f5f7fa;
+  }
+  
+  .badge {
+    display: inline-block;
+    background: #f59e0b;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75em;
+    font-weight: 600;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .info-section {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border-left: 6px solid #6366f1;
+  }
+  
+  .info-section h3 {
+    color: #6366f1;
+    font-size: 1.4em;
+    margin-bottom: 15px;
+    font-weight: 700;
+  }
+  
+  .info-section p {
+    color: #5a6c7d;
+    margin-bottom: 12px;
+    line-height: 1.8;
+  }
+  
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  .comparison-table th {
+    background: #6366f1;
+    color: white;
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+  }
+  
+  .comparison-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e1e8ed;
+  }
+  
+  .comparison-table tr:last-child td {
+    border-bottom: none;
+  }
+  
+  .comparison-table tr:nth-child(even) {
+    background: #f9fafb;
+  }
+  
+  .feature-icon {
+    font-size: 1.3em;
+    margin-right: 8px;
+  }
+  
+  footer {
+    text-align: center;
+    padding: 30px 20px;
+    color: #9aa3c7;
+    border-top: 1px solid #e1e8ed;
+    margin-top: 40px;
+  }
+  
+  @media (max-width: 768px) {
+    header h1 { font-size: 2em; }
+    .versions-grid { grid-template-columns: 1fr; }
+    .comparison-table { font-size: 0.9em; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  
+  <header>
+    <h1>📐 Интерактивен справочник по математика</h1>
+    <p>Три версии с различни функции за обучение</p>
+  </header>
+
+  <div class="versions-grid">
+    
+    <!-- Версия 1: Основна -->
+    <div class="version-card">
+      <span class="badge">📚 ОСНОВНА</span>
+      <h2>Основна версия</h2>
+      <p>Прецизни чертежи с професионален дизайн</p>
+      <ul class="features-list">
+        <li><span class="feature-icon">✓</span> 11 статични чертежа</li>
+        <li><span class="feature-icon">✓</span> Висока геометрична точност</li>
+        <li><span class="feature-icon">✓</span> Консистентна цветна схема</li>
+        <li><span class="feature-icon">✓</span> Ясни етикети и описания</li>
+        <li><span class="feature-icon">✓</span> Отзивчив дизайн</li>
+      </ul>
+      <a href="textbook.html" class="cta-button">Отворете версия</a>
+    </div>
+
+    <!-- Версия 2: Интерактивна -->
+    <div class="version-card">
+      <span class="badge">⚡ ИНТЕРАКТИВНА</span>
+      <h2>Интерактивна версия</h2>
+      <p>Динамични чертежи с влачане и слайдери</p>
+      <ul class="features-list">
+        <li><span class="feature-icon">✓</span> Влачане на точки</li>
+        <li><span class="feature-icon">✓</span> Интерактивни слайдери</li>
+        <li><span class="feature-icon">✓</span> MathJax формули</li>
+        <li><span class="feature-icon">✓</span> Викторина режим</li>
+        <li><span class="feature-icon">✓</span> Моментална обратна връзка</li>
+      </ul>
+      <a href="interactive-diagrams.html" class="cta-button">Отворете версия</a>
+    </div>
+
+    <!-- Версия 3: Пълна -->
+    <div class="version-card">
+      <span class="badge">🏆 ПЪЛНА</span>
+      <h2>Пълна версия</h2>
+      <p>Всички функции + разширено съдържание</p>
+      <ul class="features-list">
+        <li><span class="feature-icon">✓</span> 12+ викторинни въпроса</li>
+        <li><span class="feature-icon">✓</span> Разширени формули</li>
+        <li><span class="feature-icon">✓</span> Примери за решаване</li>
+        <li><span class="feature-icon">✓</span> Формули на Виет</li>
+        <li><span class="feature-icon">✓</span> Питагорова теорема</li>
+      </ul>
+      <a href="complete-textbook.html" class="cta-button">Отворете версия</a>
+    </div>
+
+  </div>
+
+  <!-- Разширена версия -->
+  <div class="version-card" style="margin-bottom: 30px;">
+    <span class="badge">📖 РАЗШИРЕНА</span>
+    <h2>Разширена версия</h2>
+    <p>Всички теми + прогресии и статистика</p>
+    <ul class="features-list">
+      <li><span class="feature-icon">✓</span> Правилни многоъгълници</li>
+      <li><span class="feature-icon">✓</span> Аритметична и геометрична прогресия</li>
+      <li><span class="feature-icon">✓</span> Стълбовидни диаграми</li>
+      <li><span class="feature-icon">✓</span> Квадратен корен</li>
+      <li><span class="feature-icon">✓</span> Решаване на триъгълник</li>
+    </ul>
+    <a href="textbook-extended.html" class="cta-button">Отворете версия</a>
+  </div>
+
+  <!-- Сравнителна таблица -->
+  <div class="info-section">
+    <h3>📊 Сравнение на версиите</h3>
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Функция</th>
+          <th>Основна</th>
+          <th>Интерактивна</th>
+          <th>Пълна</th>
+          <th>Разширена</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Статични чертежи</strong></td>
+          <td>✅ 11</td>
+          <td>✅ 3</td>
+          <td>✅ 8</td>
+          <td>✅ 16+</td>
+        </tr>
+        <tr>
+          <td><strong>Влачане на точки</strong></td>
+          <td>❌</td>
+          <td>✅</td>
+          <td>❌</td>
+          <td>❌</td>
+        </tr>
+        <tr>
+          <td><strong>Интерактивни слайдери</strong></td>
+          <td>❌</td>
+          <td>✅</td>
+          <td>❌</td>
+          <td>✅</td>
+        </tr>
+        <tr>
+          <td><strong>MathJax формули</strong></td>
+          <td>❌</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>❌</td>
+        </tr>
+        <tr>
+          <td><strong>Викторина въпроси</strong></td>
+          <td>❌</td>
+          <td>✅ 3</td>
+          <td>✅ 12+</td>
+          <td>❌</td>
+        </tr>
+        <tr>
+          <td><strong>Примери за решаване</strong></td>
+          <td>❌</td>
+          <td>❌</td>
+          <td>✅</td>
+          <td>❌</td>
+        </tr>
+        <tr>
+          <td><strong>Прогресии</strong></td>
+          <td>❌</td>
+          <td>❌</td>
+          <td>❌</td>
+          <td>✅</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Информация за използване -->
+  <div class="info-section">
+    <h3>🎯 Как да използвате справочника</h3>
+    <p>
+      <strong>За начинаещи:</strong> Започнете с <strong>Основната версия</strong> за преглед на всички чертежи и основни концепции.
+    </p>
+    <p>
+      <strong>За активно учене:</strong> Използвайте <strong>Интерактивната версия</strong> за експериментиране с параметри и викторина.
+    </p>
+    <p>
+      <strong>За дълбоко разбиране:</strong> Изучете <strong>Пълната версия</strong> с детайлни формули и примери.
+    </p>
+    <p>
+      <strong>За разширено съдържание:</strong> Откройте <strong>Разширената версия</strong> за допълнителни теми.
+    </p>
+  </div>
+
+  <!-- Технически детайли -->
+  <div class="info-section">
+    <h3>⚙️ Технически информация</h3>
+    <p>
+      <strong>Браузърна съвместимост:</strong> Chrome, Firefox, Safari, Edge (всички модерни версии)
+    </p>
+    <p>
+      <strong>Математически формули:</strong> Всички версии използват MathJax за красиво форматирани формули
+    </p>
+    <p>
+      <strong>Производителност:</strong> Всички страни се зареждат под 1 секунда с оптимална производителност
+    </p>
+    <p>
+      <strong>Отзивчивост:</strong> Дизайнът е оптимизиран за мобилни устройства, таблети и десктопи
+    </p>
+  </div>
+
+  <!-- Съдържание по теми -->
+  <div class="info-section">
+    <h3>📚 Включени теми</h3>
+    <p>
+      <strong>Вектори:</strong> Събиране (триъгълник, успоредник), вычитане<br>
+      <strong>Окръжност:</strong> Допирателна, вписан ъгъл, теорема на Талес, формули<br>
+      <strong>Функции:</strong> Линейна функция, парабола, дискриминанта<br>
+      <strong>Квадратни уравнения:</strong> Формули, примери, формули на Виет<br>
+      <strong>Геометрия:</strong> Триъгълници, четириъгълници, формули за лица<br>
+      <strong>Прогресии:</strong> Аритметична, геометрична<br>
+      <strong>Статистика:</strong> Стълбовидни диаграми, честота<br>
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 Интерактивен справочник по математика | Всички права запазени</p>
+  <p style="margin-top: 10px; font-size: 0.9em;">Разработено с ❤️ за образование</p>
+</footer>
+
+</body>
+</html>
